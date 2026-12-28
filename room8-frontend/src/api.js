@@ -1,3 +1,4 @@
+import { getSource } from "./source";
 // src/api.js
 
 // ---------------- Base URL ----------------
@@ -120,7 +121,7 @@ export async function register({ first_name, last_name, email, password, agreed_
   const data = await doFetch(`${API_URL}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ first_name, last_name, email, password, agreed_to_terms }),
+    body: JSON.stringify({ first_name, last_name, email, password, agreed_to_terms, src: getSource() }),
   });
   if (data?.access_token) setToken(data.access_token);
   return data;
@@ -406,6 +407,10 @@ export function adminUpdateSchool(id, changes) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(changes),
   });
+}
+
+export function adminListSources() {
+  return doFetch(`${API_URL}/api/admin/sources`);
 }
 
 export function adminListReports() {

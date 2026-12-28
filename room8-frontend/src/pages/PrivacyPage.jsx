@@ -99,6 +99,9 @@ export default function PrivacyPage() {
             "Swipe history (likes and skips) used to generate matches",
           ]} />
           <p style={{ margin: "12px 0 0" }}>
+            If you came from one of our links, like a post or flyer, we also save which link it was and when you signed up, so we know which posts work. We don't use ad trackers for this.
+          </p>
+          <p style={{ margin: "12px 0 0" }}>
             We do not access, retrieve, or store any data from your university's records systems.
           </p>
         </Section>

@@ -4,16 +4,18 @@
 // with a one-time code that /api/auth/app-exchange trades for a JWT.
 import { API_URL, setToken, setCurrentUser } from "./api";
 import { isNative } from "./native";
+import { getSource } from "./source";
 
 export const APP_SCHEME = "com.swiperoom8.app";
 
 export async function startOAuth(provider) {
+  const src = getSource();
   if (!isNative) {
-    window.location.href = `${API_URL}/api/auth/${provider}`;
+    window.location.href = `${API_URL}/api/auth/${provider}${src ? `?src=${src}` : ""}`;
     return;
   }
   const { Browser } = await import("@capacitor/browser");
-  await Browser.open({ url: `${API_URL}/api/auth/${provider}?app=1`, presentationStyle: "popover" });
+  await Browser.open({ url: `${API_URL}/api/auth/${provider}?app=1${src ? `&src=${src}` : ""}`, presentationStyle: "popover" });
 }
 
 // Called from initNative(): handles the deep link the backend redirects to.

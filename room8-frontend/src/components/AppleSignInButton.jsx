@@ -1,5 +1,6 @@
 // "Sign in with Apple": only rendered inside the iOS app (App Store rule 4.8).
 import React, { useState } from "react";
+import { getSource } from "../source";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { API_URL, setToken, setCurrentUser } from "../api";
@@ -25,6 +26,7 @@ export default function AppleSignInButton({ onError }) {
           identity_token: response.identityToken,
           first_name: response.givenName || "",
           last_name: response.familyName || "",
+          src: getSource(),
         }),
       });
       const data = await res.json();

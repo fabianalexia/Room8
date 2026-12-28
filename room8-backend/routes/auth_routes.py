@@ -1,5 +1,6 @@
 # routes/auth_routes.py
 import os
+import re
 import sys
 import secrets
 sys.stdout.reconfigure(line_buffering=True)
@@ -49,6 +50,12 @@ LINKEDIN_REDIRECT_URI  = f"{os.environ.get('BACKEND_URL', 'https://room8-4dq7.on
 LINKEDIN_AUTH_URL      = "https://www.linkedin.com/oauth/v2/authorization"
 LINKEDIN_TOKEN_URL     = "https://www.linkedin.com/oauth/v2/accessToken"
 LINKEDIN_USERINFO_URL  = "https://api.linkedin.com/v2/userinfo"
+
+
+def clean_source(raw):
+    """Normalize a ?src= tag such as "tiktok-v2". Anything odd becomes None."""
+    tag = str(raw or "").strip().lower()
+    return tag if re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,59}", tag) else None
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
@@ -129,6 +136,7 @@ def register():
         last_name=last_name,
         is_verified_student=is_student,
         terms_accepted_at=datetime.utcnow() if data.get("agreed_to_terms") else None,
+        signup_source=clean_source(data.get("src")),
     )
     db.session.add(new_user)
     db.session.commit()
@@ -417,7 +425,7 @@ def delete_account():
 
 # ── OAuth helpers ─────────────────────────────────────────────────────────────
 
-def _oauth_login_or_create(email, first_name, last_name):
+def _oauth_login_or_create(email, first_name, last_name, source=None):
     """Find existing user or create new one from OAuth. Returns a JWT access token."""
     user = User.query.filter_by(email=email).first()
     if not user:
@@ -428,6 +436,7 @@ def _oauth_login_or_create(email, first_name, last_name):
             last_name=last_name,
             email_verified=True,
             is_verified_student=email.endswith(".edu"),
+            signup_source=source,
         )
         db.session.add(user)
         db.session.commit()
@@ -440,7 +449,7 @@ def _oauth_user_id(email):
 
 def _oauth_finish(email, first_name, last_name, provider_session_key):
     """Redirect to the web callback with a JWT, or to the app with a one-time code."""
-    token = _oauth_login_or_create(email, first_name, last_name)
+    token = _oauth_login_or_create(email, first_name, last_name, session.pop("signup_source", None))
     if session.pop(provider_session_key, False):
         import hashlib
         from room8_models.oauth_exchange import OAuthExchange
@@ -536,6 +545,7 @@ def apple_sign_in():
             last_name=sanitize((data.get("last_name") or "").strip()) or None,
             email_verified=True,
             is_verified_student=email.endswith(".edu"),
+            signup_source=clean_source(data.get("src")),
         )
         db.session.add(user)
     if apple_sub and not user.apple_sub:
@@ -559,6 +569,7 @@ def google_login():
                                                 prompt="select_account")
     session["google_oauth_state"] = state
     session["google_oauth_app"] = request.args.get("app") == "1"
+    session["signup_source"] = clean_source(request.args.get("src"))
     return redirect(auth_url)
 
 
@@ -611,6 +622,7 @@ def linkedin_login():
     auth_url, state = linkedin.authorization_url(LINKEDIN_AUTH_URL)
     session["linkedin_oauth_state"] = state
     session["linkedin_oauth_app"] = request.args.get("app") == "1"
+    session["signup_source"] = clean_source(request.args.get("src"))
     return redirect(auth_url)
 
 

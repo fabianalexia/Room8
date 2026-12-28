@@ -8,7 +8,9 @@ import "@fontsource/fredoka/600.css";
 import "./css/mobile.css";
 import "./css/theme.css";
 import { initNative } from "./native";
+import { captureSource } from "./source";
 
+captureSource();
 initNative();
 
 ReactDOM.createRoot(document.getElementById("root")).render(

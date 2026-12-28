@@ -211,3 +211,20 @@ def list_reports(admin):
                            "is_banned": bool(reported.is_banned) if reported else False},
         })
     return jsonify(out)
+
+
+# ── Signups by source ─────────────────────────────────────────────────────────
+
+@admin_bp.get("/sources")
+@admin_required
+def signup_sources(admin):
+    """Signup totals per ?src= tag. Counts only, no names or emails."""
+    from datetime import timedelta
+    from sqlalchemy import case, func
+    since = datetime.utcnow() - timedelta(days=30)
+    recent = func.sum(case((User.signed_up_at >= since, 1), else_=0))
+    rows = (
+        db.session.query(User.signup_source, func.count(User.id), recent)
+        .group_by(User.signup_source).order_by(func.count(User.id).desc()).all()
+    )
+    return jsonify([{"source": s, "total": t, "last_30_days": int(n or 0)} for s, t, n in rows])

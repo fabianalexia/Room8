@@ -71,6 +71,10 @@ class User(db.Model):
     terms_accepted_at    = db.Column(db.DateTime)
     is_banned            = db.Column(db.Boolean, nullable=False, default=False, server_default="0")
 
+    # Marketing: the ?src= tag on the link that brought them here (never sent to clients)
+    signup_source        = db.Column(db.String(60), index=True)
+    signed_up_at         = db.Column(db.DateTime, default=datetime.utcnow)
+
     # Photo verification (selfie with pose, reviewed by an admin)
     is_photo_verified   = db.Column(db.Boolean, nullable=False, default=False, server_default="0")
     photo_verified_at   = db.Column(db.DateTime)

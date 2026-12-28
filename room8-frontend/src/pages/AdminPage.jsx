@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   getAdminMe, adminListVerifications, adminReviewVerification,
-  adminListSchools, adminUpdateSchool, adminListReports, adminBanUser,
+  adminListSchools, adminUpdateSchool, adminListReports, adminBanUser, adminListSources,
 } from "../api";
 
 const GOLD = "var(--accent)";
@@ -38,14 +38,35 @@ export default function AdminPage() {
     <Page>
       <h1 style={{ margin: "0 0 14px", fontSize: "1.5rem", fontWeight: 800 }}>Room8 Admin</h1>
       <div style={{ display: "flex", gap: 8, marginBottom: 18, flexWrap: "wrap" }}>
-        {[["verify", "Photo verifications"], ["schools", "Schools"], ["reports", "Reports"]].map(([k, label]) => (
+        {[["verify", "Photo verifications"], ["schools", "Schools"], ["reports", "Reports"], ["sources", "Signup sources"]].map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)} style={btn(tab === k ? "gold" : "ghost")}>{label}</button>
         ))}
       </div>
       {tab === "verify" && <Verifications />}
       {tab === "schools" && <Schools />}
       {tab === "reports" && <Reports />}
+      {tab === "sources" && <Sources />}
     </Page>
+  );
+}
+
+function Sources() {
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => { adminListSources().then(setRows).catch((e) => setErr(e.message)); }, []);
+
+  if (err) return <p style={{ color: "var(--danger)" }}>{err}</p>;
+  if (!rows) return <p style={muted}>Loading</p>;
+  return (
+    <div style={card}>
+      <p style={{ ...muted, marginTop: 0 }}>Signups by the ?src= tag on the link they used. No tag means they typed the address, or joined before tracking started.</p>
+      <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+        <thead><tr><th>Source</th><th>Last 30 days</th><th>All time</th></tr></thead>
+        <tbody>
+          {rows.map((r) => <tr key={r.source || "none"}><td style={{ padding: "8px 0" }}>{r.source || "No tag"}</td><td>{r.last_30_days}</td><td>{r.total}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

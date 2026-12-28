@@ -200,6 +200,8 @@ def create_app():
             ("users", "edu_code_expiry",             "TIMESTAMP"),
             ("users", "edu_code_attempts",           "INTEGER DEFAULT 0"),
             ("users", "photo_verified_at",           "TIMESTAMP"),
+            ("users", "signup_source",               "VARCHAR(60)"),
+            ("users", "signed_up_at",                "TIMESTAMP"),
             ("messages", "read",                     "BOOLEAN DEFAULT FALSE"),
         ])
 
